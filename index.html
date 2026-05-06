@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DOM Mastery - Pro Shopping List</title>
+    <style>
+      body {
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+        display: flex;
+        justify-content: center;
+        align-items: flex-start; /* কন্টেন্ট বাড়লে যেন উপর থেকে শুরু হয় */
+        min-height: 100vh;
+        margin: 0;
+        padding-top: 40px;
+      }
+
+      .app-card {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+        width: 400px;
+        max-height: 85vh; /* স্ক্রিনের ৮৫% এর বেশি বড় হবে না */
+        display: flex;
+        flex-direction: column;
+      }
+
+      h2 {
+        text-align: center;
+        color: #333;
+        margin-top: 0;
+        border-bottom: 2px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .input-group {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+        background: white;
+        padding: 5px 0;
+      }
+
+      input {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #ddd;
+        border-radius: 8px;
+        outline: none;
+        font-size: 16px;
+      }
+
+      input:focus {
+        border-color: #b21f1f;
+      }
+
+      #addBtn {
+        background: #b21f1f;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: 0.3s;
+      }
+
+      #addBtn:hover {
+        background: #8e1818;
+      }
+
+      /* লিস্ট সেকশন - যেখানে স্ক্রলবার আসবে */
+      #itemList {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        overflow-y: auto; /* আইটেম বেশি হলে স্ক্রলবার আসবে */
+        padding-right: 8px;
+      }
+
+      /* কাস্টম স্ক্রলবার ডিজাইন */
+      #itemList::-webkit-scrollbar {
+        width: 6px;
+      }
+      #itemList::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+      }
+
+      li {
+        background: #fdfdfd;
+        margin-bottom: 12px;
+        padding: 12px;
+        border-radius: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        border-left: 5px solid #b21f1f;
+        animation: fadeIn 0.3s ease;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .completed {
+        background: #e8f5e9 !important;
+        text-decoration: line-through;
+        opacity: 0.7;
+        border-left-color: #2e7d32 !important;
+      }
+
+      .text {
+        flex: 1;
+        font-weight: 500;
+        color: #444;
+      }
+
+      .btn-group {
+        display: flex;
+        gap: 8px;
+      }
+
+      .done-btn {
+        background: #2e7d32;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+
+      .delete-btn {
+        background: #c62828;
+        color: white;
+        border: none;
+        padding: 6px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-card">
+      <h2>Shopping List PRO</h2>
+      <div class="input-group">
+        <input type="text" id="itemInput" placeholder="Add new item..." />
+        <button id="addBtn">Add</button>
+      </div>
+
+      <!-- এই লিস্টটি এখন স্ক্রলবল -->
+      <ul id="itemList"></ul>
+    </div>
+
+    <script>
+      const itemInput = document.querySelector("#itemInput");
+      const addBtn = document.querySelector("#addBtn");
+      const itemList = document.querySelector("#itemList");
+
+      // আইটেম অ্যাড করার ফাংশন
+      function addNewItem() {
+        const value = itemInput.value.trim();
+
+        if (value === "") {
+          alert("Enter something, Boss!");
+          return;
+        }
+
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <span class="text">${value}</span>
+            <div class="btn-group">
+                <button class="done-btn">Done</button>
+                <button class="delete-btn">Delete</button>
+            </div>
+        `;
+
+        itemList.appendChild(li);
+
+        // নতুন আইটেম অ্যাড হলে অটো স্ক্রল করে নিচে যাবে
+        li.scrollIntoView({ behavior: "smooth" });
+
+        itemInput.value = "";
+        itemInput.focus();
+      }
+
+      // ক্লিক ইভেন্ট
+      addBtn.addEventListener("click", addNewItem);
+
+      // এন্টার কী ইভেন্ট
+      itemInput.addEventListener("keypress", (e) => {
+        if (e.key === "Enter") addNewItem();
+      });
+
+      // ইভেন্ট ডেলিগেশন (Delete এবং Done হ্যান্ডেল করার জন্য)
+      itemList.addEventListener("click", (e) => {
+        const clicked = e.target;
+
+        // ট্রাভার্সিং করে প্যারেন্ট li খুঁজে বের করা
+        const parentLi = clicked.closest("li");
+
+        if (clicked.classList.contains("delete-btn")) {
+          parentLi.style.transform = "translateX(20px)";
+          parentLi.style.opacity = "0";
+          setTimeout(() => parentLi.remove(), 200);
+        }
+
+        if (clicked.classList.contains("done-btn")) {
+          parentLi.classList.toggle("completed");
+        }
+      });
+    </script>
+  </body>
+</html>
